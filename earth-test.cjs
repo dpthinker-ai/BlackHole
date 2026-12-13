@@ -1,0 +1,38 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:1280,height:720},offline:true})
+const errors=[]
+p.on('pageerror',e=>{errors.push(e.message);console.log(e)});p.on('console',m=>console.log(m.text().slice(0,330)))
+await p.goto('file://'+process.cwd()+'/黑洞之旅.html')
+const shot=async n=>{await p.waitForTimeout(500);await p.screenshot({path:'/tmp/e'+n+'.jpg'})}
+const click=async s=>p.locator('#panel button').filter({hasText:s}).first().click({timeout:4500})
+const key=k=>p.keyboard.press(k)
+const walk=async(k,txt)=>{await p.keyboard.down(k);await p.waitForFunction(txt=>document.querySelector('#hint').innerText.includes(txt),txt,{timeout:14000});await p.keyboard.up(k)}
+await shot('home')
+await p.click('#free');await p.fill('#username','小星');await p.click('#next');await p.click('#female');await p.click('#next')
+await shot('start')
+await key('b');await shot('orders');await click('003');await click('培育光树')
+await p.waitForFunction(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('earth7:')))).trees.length===1)
+await p.waitForTimeout(4300);await shot('tree')
+await key('b');await click('001');await click('采集')
+await key('p');await shot('portal')
+await walk('w','进入仿生');await key('e');await shot('lab')
+await click('002');await click('工程臂')
+await key('e');await click('仿真助手')
+await key('e');await click('人类外形')
+await key('f')
+await walk('w','乘坐');await key('e');await click('曙光城');await shot('train')
+await p.waitForFunction(()=>document.querySelector('#panel').innerText.includes('下车')&&!document.querySelector('#panel').hidden,null,{timeout:30000})
+await click('下车')
+await key('p');await shot('west')
+await key('Space');await key('Space');await key('Space');await p.keyboard.down('Space');await p.waitForTimeout(1650);await p.keyboard.up('Space')
+await shot('air');await p.keyboard.down('q');await p.waitForTimeout(2500);await p.keyboard.up('q')
+await key('m');await click('天穹广场')
+await key('v');await shot('clone');await key('v')
+console.log(await p.locator('#hud').innerText())
+assert.deepStrictEqual(errors,[])
+}finally{await b.close()}
+})()

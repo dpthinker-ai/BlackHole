@@ -1,0 +1,7 @@
+const fs=require('fs')
+const read=path=>fs.readFileSync(path,'utf8')
+require('esbuild').buildSync({entryPoints:['game.js'],bundle:true,loader:{'.glb':'binary','.png':'dataurl','.jpg':'dataurl'},minify:true,outfile:'play.js'})
+let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
+for (const image of ['ship.png','space.png'])html=html.replace(image,'data:image/png;base64,'+fs.readFileSync(image).toString('base64'))
+html=html.replace('<script src="play.js"></script>',()=>'<script>'+read('play.js').replace(/<\/script/gi,'<\\/script')+'</script>')
+fs.writeFileSync('黑洞之旅.html',html)
