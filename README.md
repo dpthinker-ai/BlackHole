@@ -1,5 +1,9 @@
 # 黑洞之旅
 
+[在线玩《黑洞之旅》](https://dpthinker-ai.github.io/BlackHole/)
+
+推送到 `main` 后，GitHub Actions 会自动构建游戏并更新 GitHub Pages。
+
 双击「黑洞之旅.html」即可离线运行。建议使用启用硬件加速和 WebGL 2 的桌面版 Chrome，横屏游玩。存档在当前浏览器本地，换浏览器或移动文件后可能无法读取。
 
 ## 操作
